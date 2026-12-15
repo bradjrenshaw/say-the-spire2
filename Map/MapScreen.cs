@@ -208,14 +208,21 @@ public class MapScreen : Screen
         return false;
     }
 
+    /// <summary>
+    /// The node the party is on. Acts after the first open on the map before
+    /// any node has been entered, so the game has no current point there; the
+    /// act's starting node (the only one that can be picked) stands in for it.
+    /// </summary>
     private static MapPoint? GetCurrentMapPoint()
     {
         try
         {
-            return RunManager.Instance.DebugOnlyGetState()?.CurrentMapPoint;
+            var runState = RunManager.Instance.DebugOnlyGetState();
+            return runState?.CurrentMapPoint ?? runState?.Map.StartingMapPoint;
         }
-        catch
+        catch (System.Exception e)
         {
+            Log.Error($"[AccessibilityMod] MapScreen: current map point access failed: {e.Message}");
             return null;
         }
     }

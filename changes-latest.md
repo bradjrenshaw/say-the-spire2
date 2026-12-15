@@ -1,3 +1,4 @@
-* The game's beta received another update which broke viewing card upgrades. The upgrade buffer works again, on both the beta and the stable version of the game.
-* In Dread mode, the boss icon in the top bar now follows a change the game made: the act's Dominion no longer applies during the boss fight itself, so while you are in the boss fight the icon reads its normal boss description instead.
-* Adjusted the Blitz and Dread info popups for the new beta. The game now handles focus for these popups differently, which could have left the character you land on unread after closing the popup.
+* Fixed the point of interest keys (comma and period by default) doing nothing on the map at the start of act 2 and later, until you had visited the ancient. This affected both singleplayer and multiplayer. The key that toggles between reachable and all points of interest (backslash by default) had the same problem.
+* The game's beta received another update which stopped the Fool's melodies from being read in your resources and in the player and creature buffers. They are read again.
+* Losing your melodies in the middle of a turn (the Fool's Steady Cadence card now does this) is announced, including which ones you lost.
+* In run history, Dread runs now read the win streak the game shows on the player icon instead of calling that number an ascension level. Lost Dread runs read "Defeat", since the game shows a different icon for those.

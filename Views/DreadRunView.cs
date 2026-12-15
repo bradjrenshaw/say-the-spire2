@@ -50,7 +50,17 @@ public sealed class DreadRunView
             : null;
 
     /// <summary>The mode's name, as the mode select button names it.</summary>
-    public string ModeTitle => new LocString("main_menu_ui", "DREAD.title").GetFormattedText();
+    public string ModeTitle => ModeTitleText;
+
+    internal static string ModeTitleText => new LocString("main_menu_ui", "DREAD.title").GetFormattedText();
+
+    /// <summary>A win streak in the game's own wording: "Streak 3".</summary>
+    internal static string FormatStreak(int streak)
+    {
+        var header = new LocString("ascension", "PORTRAIT_DREAD_STREAK_HEADER");
+        header.Add("streak", streak);
+        return Message.StripBbcode(header.GetFormattedText()).Trim();
+    }
 
     /// <summary>The local player's current win streak going into this run.</summary>
     public int Streak
@@ -78,10 +88,7 @@ public sealed class DreadRunView
         get
         {
             var streak = Streak;
-            if (streak <= 0) return null;
-            var header = new LocString("ascension", "PORTRAIT_DREAD_STREAK_HEADER");
-            header.Add("streak", streak);
-            return Message.StripBbcode(header.GetFormattedText());
+            return streak > 0 ? FormatStreak(streak) : null;
         }
     }
 

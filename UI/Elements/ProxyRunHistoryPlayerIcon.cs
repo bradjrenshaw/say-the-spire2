@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen;
 using SayTheSpire2.Buffers;
 using SayTheSpire2.Localization;
 using SayTheSpire2.UI.Announcements;
+using SayTheSpire2.Views;
 
 namespace SayTheSpire2.UI.Elements;
 
@@ -16,6 +17,7 @@ namespace SayTheSpire2.UI.Elements;
     typeof(LabelAnnouncement),
     typeof(TypeAnnouncement),
     typeof(AscensionAnnouncement),
+    typeof(DreadStreakAnnouncement),
     typeof(AchievementsLockedAnnouncement)
 )]
 public class ProxyRunHistoryPlayerIcon : ProxyElement
@@ -32,8 +34,9 @@ public class ProxyRunHistoryPlayerIcon : ProxyElement
         if (icon == null)
             yield break;
 
-        var ascensionLabel = AscensionLabelField?.GetValue(icon) as Label;
-        if (ascensionLabel != null && !string.IsNullOrWhiteSpace(ascensionLabel.Text))
+        if (DreadHistoryView.FromIcon(icon) is { } dread)
+            yield return new DreadStreakAnnouncement(dread.Lines);
+        else if (AscensionLabelField?.GetValue(icon) is Label ascensionLabel && !string.IsNullOrWhiteSpace(ascensionLabel.Text))
             yield return new AscensionAnnouncement(ascensionLabel.Text.Trim());
 
         var achievementLock = AchievementLockField?.GetValue(icon) as Control;
@@ -70,8 +73,9 @@ public class ProxyRunHistoryPlayerIcon : ProxyElement
             return null;
 
         var parts = new List<Message>();
-        var ascensionLabel = AscensionLabelField?.GetValue(icon) as Label;
-        if (ascensionLabel != null && !string.IsNullOrWhiteSpace(ascensionLabel.Text))
+        if (DreadHistoryView.FromIcon(icon) is { } dread)
+            parts.AddRange(dread.Lines.Select(line => Message.Raw(line)));
+        else if (AscensionLabelField?.GetValue(icon) is Label ascensionLabel && !string.IsNullOrWhiteSpace(ascensionLabel.Text))
             parts.Add(Ui("RUN_HISTORY.ASCENSION", new { value = ascensionLabel.Text.Trim() }));
 
         var achievementLock = AchievementLockField?.GetValue(icon) as Control;

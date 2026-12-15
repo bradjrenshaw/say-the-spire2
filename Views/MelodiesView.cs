@@ -28,9 +28,14 @@ public sealed class MelodiesView
     private static readonly Type? MelodyCmdType =
         AccessTools.TypeByName("MegaCrit.Sts2.Core.Commands.MelodyCmd");
 
-    // Resolved only where the type exists; a rename there should crash.
-    private static readonly MethodInfo? PlayedThisTurnMethod =
-        MelodyCmdType == null ? null : AccessTools.Method(MelodyCmdType, "PlayedThisTurn")!;
+    // Whether a player holds the melody of a given tag. The December beta
+    // replaced PlayedThisTurn with HasMelody (melodies can now be lost
+    // mid-turn). Null only on stable: a further rename should crash, not read
+    // as "no melodies".
+    private static readonly MethodInfo? HasMelodyMethod =
+        MelodyCmdType == null ? null : AccessTools.Method(MelodyCmdType, "HasMelody")
+            ?? AccessTools.Method(MelodyCmdType, "PlayedThisTurn")
+            ?? throw new MissingMethodException(MelodyCmdType.FullName, "HasMelody");
 
     // Exists on both branches.
     private static readonly FieldInfo PlayerField =
@@ -45,7 +50,7 @@ public sealed class MelodiesView
 
     public static MelodiesView? FromCombatState(PlayerCombatState? combatState)
     {
-        if (combatState == null || PlayedThisTurnMethod == null)
+        if (combatState == null || HasMelodyMethod == null)
             return null;
         return PlayerField.GetValue(combatState) is Player player && LocalContext.IsMe(player)
             ? new MelodiesView(player)
@@ -96,16 +101,16 @@ public sealed class MelodiesView
     private List<object> ActiveTags()
     {
         var tags = new List<object>();
-        if (PlayedThisTurnMethod == null)
+        if (HasMelodyMethod == null)
             return tags;
 
-        var tagType = PlayedThisTurnMethod.GetParameters()[1].ParameterType;
+        var tagType = HasMelodyMethod.GetParameters()[1].ParameterType;
         foreach (var name in TagNames)
         {
             try
             {
                 var tag = Enum.Parse(tagType, name);
-                if (PlayedThisTurnMethod.Invoke(null, new[] { _player, tag }) is true)
+                if (HasMelodyMethod.Invoke(null, new[] { _player, tag }) is true)
                     tags.Add(tag);
             }
             catch (Exception e)

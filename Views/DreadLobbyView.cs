@@ -152,11 +152,7 @@ public sealed class DreadLobbyView
         {
             var rotating = IsRotating(character) || IsBeginningRotation;
             if (StreakMethod?.Invoke(null, new object[] { character, IsMultiplayer, rotating }) is int streak && streak > 0)
-            {
-                var header = new LocString("ascension", "PORTRAIT_DREAD_STREAK_HEADER");
-                header.Add("streak", streak);
-                lines.Add(Message.StripBbcode(header.GetFormattedText()));
-            }
+                lines.Add(DreadRunView.FormatStreak(streak));
         }
         catch (Exception e)
         {
